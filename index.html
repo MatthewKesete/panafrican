@@ -1,0 +1,588 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Ubuntu Pan-African Center: Unifying, educating, and empowering African communities through culture, innovation, and Ubuntu philosophy.">
+    <meta name="keywords" content="Ubuntu, Pan-African, African culture, education, empowerment, diaspora">
+    <title>Ubuntu Pan-African Center</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f5f5f5;
+        }
+        .hero-bg {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.pexels.com/photos/2696064/pexels-photo-2696064.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=2');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            height: 100vh;
+        }
+        .section-padding {
+            padding: 4rem 1rem;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        .pan-african-colors {
+            background: linear-gradient(90deg, #e31b23 33%, #ffcc00 33% 66%, #00853f 66%);
+        }
+        .tab {
+            cursor: pointer;
+            padding: 1rem;
+            border-bottom: 2px solid transparent;
+        }
+        .tab.active {
+            border-bottom: 2px solid #e31b23;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .pattern-bg {
+            background-image: url('https://www.toptal.com/designers/subtlepatterns/patterns/african_pattern.png');
+            background-size: 200px;
+            opacity: 0.1;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #hamburger {
+            display: none;
+        }
+        #nav-menu {
+            display: none;
+        }
+        @media (max-width: 640px) {
+            #hamburger {
+                display: block;
+                cursor: pointer;
+            }
+            #main-nav .nav-links {
+                display: none;
+            }
+            #nav-menu {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                background: #374151;
+                transform: translateY(-100%);
+                transition: transform 0.5s ease-in-out;
+                z-index: 1000;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 3rem 0;
+                min-height: 100vh;
+            }
+            #nav-menu.active {
+                transform: translateY(0);
+            }
+            #nav-menu a {
+                color: #ffffff;
+                text-decoration: none;
+                font-weight: 500;
+                font-size: 1.25rem;
+                margin: 0.75rem 0;
+                padding: 0.5rem;
+                transition: opacity 0.3s ease;
+            }
+            #nav-menu a:hover {
+                opacity: 0.7;
+            }
+            .hero-bg {
+                height: 80vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav id="main-nav" class="fixed top-0 left-0 w-full bg-white shadow-md z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-gray-800">Ubuntu Pan-African Center</a>
+            <div id="hamburger" class="sm:hidden text-gray-800">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </div>
+            <div class="nav-links space-x-4 hidden sm:flex">
+                <a href="#hero" class="hover:text-red-600 transition">Home</a>
+                <a href="#vision" class="hover:text-red-600 transition">Vision</a>
+                <a href="#objectives" class="hover:text-red-600 transition">Objectives</a>
+                <a href="#pillars" class="hover:text-red-600 transition">Pillars</a>
+                <a href="#facilities" class="hover:text-red-600 transition">Facilities</a>
+                <a href="#audience" class="hover:text-red-600 transition">Audience</a>
+                <a href="#collaborations" class="hover:text-red-600 transition">Collaborations</a>
+                <a href="#marketing" class="hover:text-red-600 transition">Marketing</a>
+                <a href="#sustainability" class="hover:text-red-600 transition">Sustainability</a>
+            </div>
+        </div>
+    </nav>
+    <div id="nav-menu" class="hidden sm:hidden">
+        <div id="close-menu" class="absolute top-4 right-4 text-white text-2xl cursor-pointer">✕</div>
+        <a href="#hero">Home</a>
+        <a href="#vision">Vision</a>
+        <a href="#objectives">Objectives</a>
+        <a href="#pillars">Pillars</a>
+        <a href="#facilities">Facilities</a>
+        <a href="#audience">Audience</a>
+        <a href="#collaborations">Collaborations</a>
+        <a href="#marketing">Marketing</a>
+        <a href="#sustainability">Sustainability</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero-bg flex items-center justify-center text-white text-center">
+        <div class="relative z-10">
+            <div class="pattern-bg"></div>
+            <h1 class="text-4xl sm:text-5xl font-bold mb-4 fade-in">Ubuntu Pan-African Center</h1>
+            <p class="text-lg sm:text-2xl mb-8 fade-in">Unifying, Educating, and Empowering African Communities Globally</p>
+            <div class="relative w-full max-w-4xl mx-auto">
+                <iframe class="w-full h-64 sm:h-96 rounded-lg" src="https://ai.invideo.io/watch/ti2eEDiiLsx" frameborder="0" allowfullscreen loading="lazy" aria-label="Ubuntu Pan-African Center Introduction Video"></iframe>
+            </div>
+            <a href="#vision" class="mt-6 inline-block bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded transition fade-in">Join Our Mission</a>
+        </div>
+    </section>
+
+    <!-- Vision Section -->
+    <section id="vision" class="section-padding bg-white">
+        <div class="container mx-auto px-4 text-center">
+            <div class="pattern-bg"></div>
+            <h2 class="text-3xl font-bold mb-8 fade-in">Our Vision</h2>
+            <p class="text-lg max-w-3xl mx-auto fade-in">
+                To unify, educate, and empower African communities globally through culture, innovation, and Ubuntu philosophy.
+            </p>
+        </div>
+    </section>
+
+    <!-- Core Objectives -->
+    <section id="objectives" class="section-padding bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 fade-in">Core Objectives</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">African Identity</h3>
+                    <p>Revitalize African identity through language, history, and traditional knowledge.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Education</h3>
+                    <p>Offer Pan-African and Afrocentric curricula with purpose.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Community Empowerment</h3>
+                    <p>Empower through entrepreneurship, leadership, and skills training.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Diaspora Relations</h3>
+                    <p>Bridge diaspora for unity, healing, and mutual development.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Sustainable Development</h3>
+                    <p>Create models inspired by Ubuntu values.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Program Pillars -->
+    <section id="pillars" class="section-padding bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 fade-in">Program Pillars</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">🎓 Pan-African Education</h3>
+                    <p>Curriculum rooted in African thought, languages, and innovation.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">🎭 Cultural Heritage</h3>
+                    <p>Museums, exhibitions, performance arts, and oral traditions.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">💼 Economic Empowerment</h3>
+                    <p>Business incubators, trade hubs, and cooperative enterprises.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">🏟 Sports & Recreation</h3>
+                    <p>Youth leagues, community tournaments, and wellness activities.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">🧠 Research & Innovation</h3>
+                    <p>Think tank, publications, and African knowledge systems.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">🌍 Diaspora Engagement</h3>
+                    <p>Cross-continental exchange, storytelling, and solidarity events.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Facility Master Plan -->
+    <section id="facilities" class="section-padding bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 fade-in">Facility Master Plan</h2>
+            <div class="flex flex-wrap border-b border-gray-300 mb-6">
+                <div class="tab active" data-tab="accommodation">Accommodation</div>
+                <div class="tab" data-tab="civic">Civic & Learning</div>
+                <div class="tab" data-tab="art">Art & Heritage</div>
+                <div class="tab" data-tab="sports">Sports & Entertainment</div>
+                <div class="tab" data-tab="social">Social Spaces</div>
+            </div>
+            <div id="accommodation" class="tab-content active fade-in">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Guest Houses</h3>
+                        <p>20 rooms for visiting scholars, leaders, and guests.</p>
+                    </div>
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Dormitories</h3>
+                        <p>50 rooms for students, interns, and volunteers.</p>
+                    </div>
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Apartments</h3>
+                        <p>10 units for long-term residents, staff, or fellows.</p>
+                    </div>
+                </div>
+            </div>
+            <div id="civic" class="tab-content fade-in">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Ubuntu Cultural Museum</h3>
+                        <p>Showcasing African heritage and artifacts.</p>
+                    </div>
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Pan-African Library</h3>
+                        <p>Archive of African knowledge and literature.</p>
+                    </div>
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Auditorium</h3>
+                        <p>500–1000 seat multi-purpose venue with translation booths.</p>
+                    </div>
+                </div>
+            </div>
+            <div id="art" class="tab-content fade-in">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Art Galleries</h3>
+                        <p>Exhibitions of African art and sculptures.</p>
+                    </div>
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Craft Center</h3>
+                        <p>Studios for textiles and traditional crafts.</p>
+                    </div>
+                </div>
+            </div>
+            <div id="sports" class="tab-content fade-in">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Sports Field</h3>
+                        <p>Multipurpose field for football, track, and volleyball.</p>
+                    </div>
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Community Stage</h3>
+                        <p>Outdoor performances and festivals.</p>
+                    </div>
+                </div>
+            </div>
+            <div id="social" class="tab-content fade-in">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Ubuntu Café</h3>
+                        <p>Ethical marketplace and dining experience.</p>
+                    </div>
+                    <div class="card-hover bg-white p-6 rounded-lg shadow-md relative">
+                        <div class="pattern-bg"></div>
+                        <h3 class="text-xl font-semibold mb-4">Healing Garden</h3>
+                        <p>Meditation and storytelling lounge.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Audience Segments -->
+    <section id="audience" class="section-padding bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 fade-in">Audience Segments</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Youth & Students</h3>
+                    <p>Engaging the next generation of African leaders.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Educators & Scholars</h3>
+                    <p>Advancing African knowledge and research.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Entrepreneurs</h3>
+                    <p>Supporting innovation and business growth.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Diaspora Communities</h3>
+                    <p>Bridging connections across continents.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">NGOs & Agencies</h3>
+                    <p>Partnering for development and impact.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Strategic Collaborations -->
+    <section id="collaborations" class="section-padding bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 fade-in">Strategic Collaborations</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">African Union (AU)</h3>
+                    <p>Aligning with continental unity initiatives.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Universities & Institutes</h3>
+                    <p>Collaborating with African academic bodies.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Diaspora Foundations</h3>
+                    <p>Engaging Caribbean, American, and European diaspora.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Global Organizations</h3>
+                    <p>Partnering with UNESCO, ILO, and more.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Tech & Development</h3>
+                    <p>Driving innovation and economic growth.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marketing & Outreach -->
+    <section id="marketing" class="section-padding bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 fade-in">Marketing & Outreach</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Digital Campaigns</h3>
+                    <p>Pan-African storytelling and virtual tours.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Cultural Festivals</h3>
+                    <p>Ubuntu Global Summit and events.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Diaspora Events</h3>
+                    <p>Africa-Diaspora Homecoming initiatives.</p>
+                </div>
+                <div class="card-hover bg-gray-50 p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Promotional Materials</h3>
+                    <p>Documentaries, podcasts, and merchandise.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sustainability & Revenue -->
+    <section id="sustainability" class="section-padding bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 fade-in">Sustainability & Revenue</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Social Enterprise</h3>
+                    <p>Café, market, events, and publishing.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Membership Programs</h3>
+                    <p>Donor and membership initiatives.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Venue Rental</h3>
+                    <p>Events, seminars, and weddings.</p>
+                </div>
+                <div class="card-hover bg-white p-6 rounded-lg shadow-md relative fade-in">
+                    <div class="pattern-bg"></div>
+                    <h3 class="text-xl font-semibold mb-4">Grants & Sponsorships</h3>
+                    <p>Global endowments and corporate support.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pan-african-colors text-white py-8">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-2xl font-bold mb-4">Connect With Us</h3>
+            <div class="flex justify-center space-x-4 mb-4">
+                <a href="#" class="hover:opacity-80 transition" aria-label="Facebook">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M9 8h-3v4h3v12h5v-12h3.642l.358-4h-4v-1.667c0-.955.192-1.333 1.115-1.333h2.885v-5h-3.808c-3.596 0-5.192 1.583-5.192 4.615v3.385z"/></svg>
+                </a>
+                <a href="#" class="hover:opacity-80 transition" aria-label="Twitter">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005 1.016-3.125 1.25-.897-.957-2.178-1.555-3.594-1.555-2.72 0-4.92 2.197-4.92 4.917 0 .39.045.765.127 1.124-4.083-.205-7.702-2.16-10.125-5.144-.424.727-.666 1.561-.666 2.475 0 1.708.869 3.213 2.188 4.099-.807-.026-1.566-.247-2.228-.616v.062c0 2.385 1.693 4.374 3.946 4.828-.413.111-.849.171-1.296.171-.317 0-.626-.031-.928-.088.626 1.953 2.444 3.376 4.6 3.416-1.68 1.316-3.798 2.101-6.102 2.101-.396 0-.787-.023-1.175-.069 2.179 1.396 4.768 2.212 7.548 2.212 9.057 0 14.009-7.496 14.009-13.986 0-.213-.005-.426-.014-.637.961-.694 1.797-1.562 2.457-2.549z"/></svg>
+                </a>
+                <a href="#" class="hover:opacity-80 transition" aria-label="Instagram">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 1.366.062 2.633.326 3.608 1.301.975.975 1.24 2.242 1.301 3.608.058 1.266.07 1.646.07 4.85s-.012 3.584-.07 4.85c-.062 1.366-.326 2.633-1.301 3.608-.975.975-2.242 1.24-3.608 1.301-1.266.058-1.646.07-4.85.07s-3.584-.012-4.85-.07c-1.366-.062-2.633-.326-3.608-1.301-.975-.975-1.24-2.242-1.301-3.608-.058-1.266-.07-1.646-.07-4.85s.012-3.584.07-4.85c.062-1.366.326-2.633 1.301-3.608.975-.975 2.242-1.24 3.608-1.301 1.266-.058 1.646-.07 4.85-.07zm0-2.163c-3.259 0-3.667.014-4.947.072-1.425.065-2.844.344-4.048 1.548-1.204 1.204-1.483 2.623-1.548 4.048-.058 1.28-.072 1.688-.072 4.947s.014 3.667.072 4.947c.065 1.425.344 2.844 1.548 4.048 1.204 1.204 2.623 1.483 4.048 1.548 1.28.058 1.688.072 4.947.072s3.667-.014 4.947-.072c1.425-.065 2.844-.344 4.048-1.548 1.204-1.204 1.483-2.623 1.548-4.048.058-1.28.072-1.688.072-4.947s-.014-3.667-.072-4.947c-.065-1.425-.344-2.844-1.548-4.048-1.204-1.204-2.623-1.483-4.048-1.548-1.28-.058-1.688-.072-4.947-.072zm0 5.838c-3.405 0-6.162 2.757-6.162 6.162s2.757 6.162 6.162 6.162 6.162-2.757 6.162-6.162-2.757-6.162-6.162-6.162zm0 10.162c-2.206 0-4-1.794-4-4s1.794-4 4-4 4 1.794 4 4-1.794 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.441s.645 1.441 1.441 1.441 1.441-.645 1.441-1.441-.645-1.441-1.441-1.441z"/></svg>
+                </a>
+            </div>
+            <p>&copy; 2025 Ubuntu Pan-African Center. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Hamburger Menu
+        const hamburger = document.getElementById('hamburger');
+        const navMenu = document.getElementById('nav-menu');
+        const closeMenu = document.getElementById('close-menu');
+        hamburger.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            navMenu.classList.toggle('hidden');
+        });
+        closeMenu.addEventListener('click', () => {
+            navMenu.classList.remove('active');
+            navMenu.classList.add('hidden');
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                const targetSection = document.querySelector(targetId);
+                if (targetSection) {
+                    targetSection.scrollIntoView({ behavior: 'smooth' });
+                    if (navMenu.classList.contains('active')) {
+                        navMenu.classList.remove('active');
+                        navMenu.classList.add('hidden');
+                    }
+                }
+            });
+        });
+
+        // Intersection Observer for Fade-In
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(element => {
+            observer.observe(element);
+        });
+
+        // Tabbed Interface for Facilities
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>
